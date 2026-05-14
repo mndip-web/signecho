@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="dashboard-wrapper">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar d-none d-lg-flex flex-column">
+        <div class="mb-5 px-3">
+            <div class="d-flex align-items-center mb-2">
+                <div class="rounded-circle bg-primary bg-opacity-25 p-2 me-3"
+                    style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(99, 102, 241, 0.3);">
+                    <i class="bi bi-person text-primary fs-4"></i>
+                </div>
+                <div>
+                    <h6 class="text-white fw-bold mb-0">{{ user.username }}</h6>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav flex-column flex-grow-1">
+            <a href="{% url 'dashboard' %}"
+                class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-grid-1x2-fill"></i> Dashboard
+            </a>
+            <a href="{% url 'translator' %}" class="sidebar-link">
+                <i class="bi bi-translate"></i> Translator
+            </a>
+            <a href="{% url 'profile' %}" class="sidebar-link">
+                <i class="bi bi-person-gear"></i> Profile Settings
+            </a>
+            <div class="mt-auto px-2">
+                <hr class="border-secondary opacity-25">
+                <a href="{% url 'logout' %}" class="sidebar-link text-danger">
+                    <i class="bi bi-box-arrow-left"></i> Sign Out
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start text-white offcanvas-sidebar d-lg-none" tabindex="-1" id="mobileSidebar">
+        <div class="offcanvas-header border-0">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-primary bg-opacity-25 p-2 me-3"
+                    style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-person text-primary"></i>
+                </div>
+                <h5 class="text-white fw-bold mb-0">{{ user.username }}</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <nav class="nav flex-column">
+                <a href="{% url 'dashboard' %}" class="sidebar-link active">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{% url 'translator' %}" class="sidebar-link">
+                    <i class="bi bi-translate"></i> Translator
+                </a>
+                <a href="{% url 'profile' %}" class="sidebar-link">
+                    <i class="bi bi-person-gear"></i> Profile
+                </a>
+                <hr class="border-secondary opacity-25 my-4">
+                <a href="{% url 'logout' %}" class="sidebar-link text-danger">
+                    <i class="bi bi-box-arrow-left"></i> Sign Out
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Mobile Toggle Button -->
+    <div class="sidebar-toggle-wrap d-lg-none">
+        <button class="sidebar-toggle-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+            <i class="bi bi-list"></i>
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="fade-in-up">
+            <div class="mb-5">
+                <h1 class="display-5 fw-bold text-white mb-2">Welcome back, {{ user.username }}!</h1>
+                <p class="text-secondary lead">Your personalized bridge to communication.</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="glass-card p-4 h-100">
+                        <div class="d-flex justify-content-between mb-3">
+                            <div class="icon-box bg-indigo">
+                                <i class="bi bi-lightning-charge-fill"></i>
+                            </div>
+                            <span class="text-success small fw-bold">+12% <i class="bi bi-arrow-up"></i></span>
+                        </div>
+                        <h3 class="fs-2 fw-bold text-white mb-1">{{ total_words }}</h3>
+                        <p class="text-secondary small text-uppercase tracking-wider mb-0">Words Translated</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-card p-4 h-100">
+                        <div class="d-flex justify-content-between mb-3">
+                            <div class="icon-box bg-purple">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                        </div>
+                        <h3 class="fs-2 fw-bold text-white mb-1">{{ total_sessions }}</h3>
+                        <p class="text-secondary small text-uppercase tracking-wider mb-0">Total Sessions</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-card p-4 h-100">
+                        <div class="d-flex justify-content-between mb-3">
+                            <div class="icon-box bg-info">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                        </div>
+                        <h3 class="fs-2 fw-bold text-white mb-1">Active</h3>
+                        <p class="text-secondary small text-uppercase tracking-wider mb-0">Account Status</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Recent Translations -->
+                <div class="col-lg-8">
+                    <div class="glass-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="text-white mb-0">Recent Activity</h4>
+                            <a href="{% url 'history' %}" class="btn btn-link">View All History <i class="bi bi-arrow-right ms-1"></i></a>
+                        </div>
+
+                        {% if recent_translations %}
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover border-0 align-middle">
+                                <thead>
+                                    <tr class="text-secondary small text-uppercase">
+                                        <th class="border-0">Source</th>
+                                        <th class="border-0">Translation</th>
+                                        <th class="border-0">Method</th>
+                                        <th class="border-0">Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for record in recent_translations %}
+                                    <tr>
+                                        <td class="border-0 fw-bold">{{ record.input_text|truncatechars:20 }}</td>
+                                        <td class="border-0 text-info">{{ record.translated_text|truncatechars:20 }}
+                                        </td>
+                                        <td class="border-0"><span
+                                                class="badge bg-secondary bg-opacity-25 text-white">Sign-to-Text</span>
+                                        </td>
+                                        <td class="border-0 text-secondary small">{{ record.created_at|date:"M d, H:i"
+                                            }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-journal-text fs-1 text-secondary opacity-25 mb-3"></i>
+                            <p class="text-secondary">Your bridge to communication is ready.</p>
+                            <a href="{% url 'translator' %}" class="btn btn-primary btn-sm px-4">Open Translator</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="col-lg-4">
+                    <div class="glass-card p-4">
+                        <h4 class="text-white mb-4">Quick Links</h4>
+                        <div class="d-grid gap-3">
+                            <a href="{% url 'translator' %}" class="action-card">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon bg-primary">
+                                        <i class="bi bi-camera-video"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-white mb-0">Open Camera</h6>
+                                        <span class="text-secondary small">Start sign recognition</span>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="{% url 'profile' %}" class="action-card">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon bg-secondary">
+                                        <i class="bi bi-sliders"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-white mb-0">Preferences</h6>
+                                        <span class="text-secondary small">Change app settings</span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        transition: var(--transition);
+    }
+
+    .glass-card:hover {
+        border-color: rgba(99, 102, 241, 0.4);
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .bg-indigo {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+    }
+
+    .bg-purple {
+        background: linear-gradient(135deg, #a855f7, #9333ea);
+    }
+
+    .bg-info {
+        background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    }
+
+    .action-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 1rem;
+        display: block;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .action-card:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(99, 102, 241, 0.3);
+        transform: scale(1.02);
+    }
+
+    .action-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        background: rgba(99, 102, 241, 0.1) !important;
+        color: var(--accent-primary);
+    }
+
+    .btn-link {
+        color: var(--accent-primary);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .btn-link:hover {
+        color: var(--accent-secondary);
+        text-decoration: underline;
+    }
+
+    .sidebar {
+        background: rgba(5, 5, 8, 0.8) !important;
+        border-right: 1px solid var(--border-color);
+    }
+
+    .table-dark {
+        background: transparent !important;
+    }
+
+    .table> :not(caption)>*>* {
+        background-color: transparent !important;
+    }
+
+    tr:hover td {
+        color: white !important;
+    }
+</style>
+
+{% endblock %}

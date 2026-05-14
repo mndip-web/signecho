@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-5">
+
+    <h2>Login</h2>
+
+    <section class="section">
+        <div class="container vh-100 d-flex justify-content-center align-items-center">
+
+            <div class="card shadow p-4" style="width:350px;">
+
+                <h3 class="text-center mb-4">Login</h3>
+
+                {% if error %}
+                <div class="alert alert-danger text-center" role="alert">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-danger text-center" role="alert">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+
+                </form>
+                <p>
+                    <a href="{% url 'forgot_password' %}">Forgot Password</a>
+                </p>
+
+                <p class="text-center mt-3">
+                    No account?
+                    <a href="{% url 'register' %}">Create Account</a>
+                </p>
+
+            </div>
+    </section>
+
+</div>
+
+{% endblock %}

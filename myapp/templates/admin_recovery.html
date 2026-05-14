@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .recovery-card {
+        background: #202123;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 500px;
+        margin: auto;
+    }
+    .recovery-input {
+        background: #111114;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 8px;
+        padding: 12px;
+        color: white;
+        width: 100%;
+        margin-bottom: 1.2rem;
+        outline: none;
+    }
+    .recovery-input:focus { border-color: #3b82f6; }
+    .q-label { font-size: 0.85rem; color: #9ca3af; margin-bottom: 6px; display: block; font-weight: 600; }
+    .otp-section { border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 1.5rem; padding-bottom: 1rem; }
+    .btn-verify { background: #3b82f6; color: white; border-radius: 8px; padding: 12px; width: 100%; font-weight: 700; border: none; transition: 0.3s; }
+    .btn-verify:hover { background: #2563eb; transform: translateY(-1px); }
+</style>
+
+<div class="d-flex align-items-center justify-content-center" style="min-height: 100vh; background: #0d0d0f; padding: 20px;">
+    <div class="recovery-card">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-white">Admin Identity Verification</h2>
+            <p class="text-secondary small">Comprehensive multi-factor authentication required</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} small py-2">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'admin_recovery_verify' %}">
+            {% csrf_token %}
+            
+            <div class="otp-section">
+                <div class="mb-3">
+                    <label class="q-label text-warning"><i class="bi bi-envelope-at-fill me-2"></i>Email Verification Code</label>
+                    <input type="text" name="email_otp" class="recovery-input" placeholder="Check admin@signecho.com" required autocomplete="off">
+                </div>
+                
+                <div class="mb-0">
+                    <label class="q-label text-info"><i class="bi bi-phone-fill me-2"></i>Mobile SMS OTP (Sent to {{ config.phone_number }})</label>
+                    <input type="text" name="sms_otp" class="recovery-input" placeholder="Check physical phone" required autocomplete="off">
+                </div>
+            </div>
+
+
+            <p class="small text-secondary mb-3 fw-bold"><i class="bi bi-shield-lock-fill me-2"></i> SECURITY QUESTIONNAIRE</p>
+
+            <label class="q-label">{{ config.question1 }}</label>
+            <input type="text" name="ans1" class="recovery-input" required>
+
+            <label class="q-label">{{ config.question2 }}</label>
+            <input type="text" name="ans2" class="recovery-input" required>
+
+            <label class="q-label">{{ config.question3 }}</label>
+            <input type="text" name="ans3" class="recovery-input" required>
+
+            <label class="q-label">{{ config.question4 }}</label>
+            <input type="text" name="ans4" class="recovery-input" required>
+
+            <label class="q-label">{{ config.question5 }}</label>
+            <input type="text" name="ans5" class="recovery-input" required>
+
+            <button type="submit" class="btn-verify">AUTHORIZE ACCESS</button>
+            <div class="text-center mt-3">
+                <a href="{% url 'login' %}" class="text-secondary text-decoration-none small">Cancel and Return</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

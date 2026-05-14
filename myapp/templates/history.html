@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    .history-container {
+        padding: 2rem;
+        background: radial-gradient(circle at top right, #1a1a24, #0d0d0f);
+        min-height: 100vh;
+        color: #fff;
+    }
+    .session-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    .session-card:hover {
+        border-color: var(--accent-primary);
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    }
+    .session-header {
+        background: rgba(59, 130, 246, 0.1);
+        padding: 1.2rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .msg-row {
+        padding: 1rem 2rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr 120px;
+        gap: 2rem;
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+        align-items: center;
+    }
+    .msg-row:last-child { border-bottom: none; }
+    .msg-row:hover { background: rgba(255,255,255,0.02); }
+    
+    .type-badge {
+        padding: 4px 12px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .badge-sign { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+    .badge-speech { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--accent-primary);
+        text-decoration: none;
+        margin-bottom: 2rem;
+        font-weight: 600;
+    }
+    .back-link:hover { color: #fff; }
+</style>
+
+<div class="history-container">
+    <div class="container">
+        <a href="{% url 'dashboard' %}" class="back-link">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <h1 class="display-4 fw-bold mb-0">Translation Archives</h1>
+                <p class="text-secondary lead">Comprehensive history of all your communication sessions.</p>
+            </div>
+            <div class="text-end">
+                <span class="h3 fw-bold text-primary">{{ sessions.count }}</span>
+                <p class="small text-uppercase tracking-wider text-secondary mb-0">Total Sessions</p>
+            </div>
+        </div>
+
+        {% if sessions %}
+            {% for session in sessions %}
+                <div class="session-card">
+                    <div class="session-header">
+                        <div>
+                            <h5 class="mb-1 fw-bold text-white">{{ session.session_title }}</h5>
+                            <span class="text-secondary small"><i class="bi bi-calendar3 me-2"></i>{{ session.created_at|date:"F d, Y - H:i" }}</span>
+                        </div>
+                        <span class="badge rounded-pill bg-dark border border-secondary px-3 py-2">{{ session.messages.count }} Messages</span>
+                    </div>
+                    <div class="session-body">
+                        <div class="msg-row text-secondary small fw-bold bg-black bg-opacity-25">
+                            <div>INPUT TEXT</div>
+                            <div>TRANSLATED OUTPUT</div>
+                            <div class="text-center">METHOD</div>
+                        </div>
+                        {% for msg in session.messages.all %}
+                            <div class="msg-row">
+                                <div class="text-white">{{ msg.input_text }}</div>
+                                <div class="text-info fw-bold">{{ msg.translated_text }}</div>
+                                <div class="text-center">
+                                    <span class="type-badge {% if msg.msg_type == 'sign' %}badge-sign{% else %}badge-speech{% endif %}">
+                                        {{ msg.msg_type }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5 glass-card">
+                <i class="bi bi-archive fs-1 text-secondary opacity-25 mb-4"></i>
+                <h3>No History Found</h3>
+                <p class="text-secondary mb-4">You haven't started any translation sessions yet.</p>
+                <a href="{% url 'translator' %}" class="btn btn-primary px-5 rounded-pill">Start Translating Now</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

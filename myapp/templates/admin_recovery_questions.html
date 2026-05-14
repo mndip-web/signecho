@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h2>Admin Recovery</h2>
+    <section class="section">
+        <div class="container d-flex justify-content-center align-items-center">
+            <div class="card shadow p-4" style="width:450px;">
+                <h3 class="text-center mb-4">Security Questions</h3>
+                {% if error %}
+                <div class="alert alert-danger text-center" role="alert">
+                    {{ error }}
+                </div>
+                {% endif %}
+                <p class="text-center text-muted small">Please answer the following security questions to verify your identity.</p>
+                <form method="POST" action="{% url 'admin_recovery_verify' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="email" value="{{ email }}">
+                    
+                    {% for index, question in questions %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ question }}</label>
+                        <input type="text" name="q{{ index }}" class="form-control" required autocomplete="off">
+                    </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-primary w-100">Verify Answers</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
